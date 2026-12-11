@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { liveExhibits } from "@/lib/exhibits";
 import { notes } from "@/lib/notes";
 import { siteUrl } from "@/lib/site";
 
@@ -12,14 +13,19 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1,
     },
     {
-      url: `${base}/rgb`,
+      url: `${base}/exhibits`,
       changeFrequency: "monthly",
       priority: 0.9,
     },
+    ...liveExhibits.map((exhibit) => ({
+      url: `${base}/${exhibit.slug}`,
+      changeFrequency: "monthly" as const,
+      priority: 0.8,
+    })),
     {
-      url: `${base}/rsa`,
+      url: `${base}/notes`,
       changeFrequency: "monthly",
-      priority: 0.9,
+      priority: 0.6,
     },
     {
       url: `${base}/about`,

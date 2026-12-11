@@ -1,6 +1,7 @@
 "use client";
 
 import katex from "katex";
+import "katex/dist/katex.min.css";
 import { useMemo } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { joinClasses } from "@/lib/utils";

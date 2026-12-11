@@ -3,7 +3,6 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { Footer } from "@/components/layout/Footer";
 import { Nav } from "@/components/layout/Nav";
 import { siteUrl } from "@/lib/site";
-import "katex/dist/katex.min.css";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -25,21 +24,21 @@ export const metadata: Metadata = {
     template: "%s — Prism",
   },
   description:
-    "Interactive exhibits that make hidden math visible. Take apart RSA and RGB with your hands — no sign-up, no video, no backend.",
+    "Interactive exhibits that make hidden math visible. Take apart floats, UTF-8, RSA, RGB, hashes, error correction and more with your hands — no sign-up, no video, no backend.",
   applicationName: "Prism",
   openGraph: {
     type: "website",
     siteName: "Prism",
     title: "Prism — See why it works.",
     description:
-      "Interactive exhibits that make hidden math visible. Take apart RSA and RGB with your hands.",
+      "Interactive exhibits that make hidden math visible: floats, UTF-8, RSA, RGB, hashes, Fourier and more.",
     url: "/",
   },
   twitter: {
     card: "summary_large_image",
     title: "Prism — See why it works.",
     description:
-      "Interactive exhibits that make hidden math visible. Take apart RSA and RGB with your hands.",
+      "Interactive exhibits that make hidden math visible: floats, UTF-8, RSA, RGB, hashes, Fourier and more.",
   },
   robots: { index: true, follow: true },
 };

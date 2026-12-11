@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { seriesOrder } from "@/lib/exhibits";
 import { Wordmark } from "./Wordmark";
 
 export function Footer() {
@@ -13,25 +14,34 @@ export function Footer() {
             Interactive exhibits that make hidden math visible. You leave able
             to re-derive it on a napkin.
           </p>
-          <nav aria-label="Footer" className="flex flex-wrap gap-5">
+          <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-2">
+            <Link
+              href="/exhibits"
+              className="font-mono text-[11px] uppercase tracking-[0.14em] text-faint transition-colors hover:text-muted"
+            >
+              Exhibits
+            </Link>
+            <Link
+              href="/notes"
+              className="font-mono text-[11px] uppercase tracking-[0.14em] text-faint transition-colors hover:text-muted"
+            >
+              Notes
+            </Link>
             <Link
               href="/about"
               className="font-mono text-[11px] uppercase tracking-[0.14em] text-faint transition-colors hover:text-muted"
             >
               About
             </Link>
-            <Link
-              href="/rgb"
-              className="font-mono text-[11px] uppercase tracking-[0.14em] text-faint transition-colors hover:text-muted"
-            >
-              The Spectrum
-            </Link>
-            <Link
-              href="/rsa"
-              className="font-mono text-[11px] uppercase tracking-[0.14em] text-faint transition-colors hover:text-muted"
-            >
-              The Lock
-            </Link>
+            {seriesOrder.map((series) => (
+              <Link
+                key={series}
+                href={`/exhibits?series=${encodeURIComponent(series)}`}
+                className="font-mono text-[11px] uppercase tracking-[0.14em] text-faint transition-colors hover:text-muted"
+              >
+                {series}
+              </Link>
+            ))}
           </nav>
         </div>
         <div className="flex flex-col gap-2 sm:items-end">

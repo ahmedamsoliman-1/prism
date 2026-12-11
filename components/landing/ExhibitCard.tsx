@@ -1,23 +1,29 @@
 import Link from "next/link";
 import type { Exhibit } from "@/lib/exhibits";
-import { ChannelsMark, ClockMark } from "./ExhibitMark";
+import { MotifMark } from "./MotifMark";
 
 /**
- * Landing card for one exhibit. Live exhibits link to their page; in-build
+ * One registry-driven card. Live exhibits link to their page; in-build
  * exhibits stay articles — the registry guarantees no href until ships.
  */
-export function ExhibitCard({ exhibit }: { exhibit: Exhibit }) {
+export function ExhibitCard({
+  exhibit,
+  compact = false,
+}: {
+  exhibit: Exhibit;
+  compact?: boolean;
+}) {
   const isLive = exhibit.href !== null && exhibit.status === "live";
 
   const card = (
     <article
       className={`accent-${exhibit.accent} relative flex h-full flex-col overflow-hidden rounded-2xl border bg-panel transition-colors duration-200 ${
-        isLive
-          ? "border-line hover:border-line-strong"
-          : "border-line"
+        isLive ? "border-line hover:border-line-strong" : "border-line"
       }`}
     >
-      <div className="relative border-b border-line/70 bg-inset px-6 py-5">
+      <div
+        className={`relative border-b border-line/70 bg-inset ${compact ? "px-4 py-3" : "px-5 py-4"}`}
+      >
         <div
           aria-hidden="true"
           className="absolute inset-0"
@@ -27,41 +33,35 @@ export function ExhibitCard({ exhibit }: { exhibit: Exhibit }) {
           }}
         />
         <div className="relative">
-          {exhibit.accent === "rsa" ? <ClockMark /> : <ChannelsMark />}
+          <MotifMark motif={exhibit.motif} />
         </div>
-        {isLive ? (
+        <span className="chip absolute right-4 top-4">
           <span
-            className="chip absolute right-4 top-4"
-            style={{ color: "var(--muted)" }}
-          >
-            <span
-              className="chip-dot"
-              aria-hidden="true"
-              style={{ background: "var(--rgb-g)" }}
-            />
-            Live
-          </span>
-        ) : (
-          <span className="chip absolute right-4 top-4">
-            <span className="chip-dot" aria-hidden="true" />
-            In build
-          </span>
-        )}
+            className="chip-dot"
+            aria-hidden="true"
+            style={{
+              background: isLive ? "var(--a1)" : "var(--faint)",
+            }}
+          />
+          {isLive ? "Live" : "In build"}
+        </span>
       </div>
 
-      <div className="flex flex-1 flex-col gap-3 p-6">
+      <div className={`flex flex-1 flex-col gap-3 ${compact ? "p-4" : "p-5"}`}>
         <div className="flex items-baseline gap-3">
           <span className="font-mono text-xs text-faint">{exhibit.index}</span>
           <h3 className="card-title">{exhibit.title}</h3>
           <span className="mono-label ml-auto">{exhibit.kicker}</span>
         </div>
-        <p className="max-w-[42ch] text-sm leading-6 text-muted">
+        <p className="max-w-[46ch] text-sm leading-6 text-muted">
           {exhibit.summary}
         </p>
-        <div className="mt-auto flex items-center justify-between pt-3">
-          <span className="mono-label">{exhibit.meta}</span>
+        <div className="mt-auto flex items-center justify-between gap-3 pt-2">
+          <span className="mono-label">
+            {exhibit.series} · {exhibit.time}
+          </span>
           <span className="mono-label flex items-center gap-1.5">
-            {exhibit.ships}
+            {exhibit.difficulty === "deep" ? "Deep" : "Starter"}
             {isLive ? (
               <svg
                 width="12"
@@ -90,7 +90,7 @@ export function ExhibitCard({ exhibit }: { exhibit: Exhibit }) {
     return (
       <Link
         href={exhibit.href}
-        className="group block h-full rounded-2xl focus-visible:outline-2 focus-visible:outline-[var(--rsa-a)] focus-visible:outline-offset-4"
+        className="group block h-full rounded-2xl focus-visible:outline-2 focus-visible:outline-[var(--a1)] focus-visible:outline-offset-4"
       >
         {card}
       </Link>

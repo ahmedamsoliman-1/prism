@@ -231,6 +231,12 @@
     background: currentColor;
   }
 
+  .chip[data-active="true"] {
+    color: var(--text);
+    border-color: var(--line-strong);
+    background: var(--panel-strong);
+  }
+
   .card-title {
     font-size: var(--text-xl);
     font-weight: 500;
@@ -282,6 +288,31 @@
   .accent-rsa {
     --a1: var(--rsa-a);
     --a2: var(--rsa-b);
+  }
+
+  .accent-bytes {
+    --a1: var(--bytes-a);
+    --a2: var(--bytes-b);
+  }
+
+  .accent-evidence {
+    --a1: var(--evidence-a);
+    --a2: var(--evidence-b);
+  }
+
+  .accent-signals {
+    --a1: var(--signals-a);
+    --a2: var(--signals-b);
+  }
+
+  .accent-structure {
+    --a1: var(--structure-a);
+    --a2: var(--structure-b);
+  }
+
+  .accent-chance {
+    --a1: var(--chance-a);
+    --a2: var(--chance-b);
   }
 
   /* ------------------------------------------------------- Kit v1 */

@@ -1,8 +1,19 @@
-import { exhibits } from "@/lib/exhibits";
+import Link from "next/link";
+import {
+  exhibitsBySeries,
+  liveExhibits,
+  seriesOrder,
+} from "@/lib/exhibits";
 import { ExhibitCard } from "@/components/landing/ExhibitCard";
 import { HeroVisual } from "@/components/landing/HeroVisual";
 
-const heroStats = ["Two exhibits live", "10–15 minutes each", "No sign-up"];
+const heroStats = [
+  `${liveExhibits.length} exhibits live`,
+  "8–20 minutes each",
+  "No sign-up",
+];
+
+const featured = liveExhibits.slice(0, 4);
 
 const principles = [
   {
@@ -54,15 +65,16 @@ export default function LandingPage() {
             </h1>
 
             <p className="max-w-[36rem] text-lg leading-8 text-muted">
-              Prism takes the things you use every day — the padlock in your
-              browser bar, the hex code in your CSS — and lets you take them
-              apart with your hands. Not what they are.{" "}
+              Prism takes the things you use every day — a float that will not
+              add up, the emoji in your message, the padlock in your browser
+              bar, the hex code in your CSS — and lets you take them apart with
+              your hands. Not what they are.{" "}
               <span className="text-ink">Why they work.</span>
             </p>
 
             <div className="flex flex-wrap items-center gap-3">
-              <a className="btn btn-primary" href="#exhibits">
-                See the exhibits
+              <Link className="btn btn-primary" href="/exhibits">
+                Browse the exhibits
                 <svg
                   width="14"
                   height="14"
@@ -78,9 +90,9 @@ export default function LandingPage() {
                     strokeLinejoin="round"
                   />
                 </svg>
-              </a>
-              <a className="btn btn-ghost" href="#method">
-                How it&rsquo;s built
+              </Link>
+              <a className="btn btn-ghost" href="#exhibits">
+                Start here
               </a>
             </div>
 
@@ -107,7 +119,7 @@ export default function LandingPage() {
         <div className="flex flex-wrap items-end justify-between gap-6 border-b border-line pb-8">
           <div className="max-w-xl space-y-4">
             <p className="eyebrow">Exhibits</p>
-            <h2 className="section-title">Two ways in.</h2>
+            <h2 className="section-title">Start here.</h2>
           </div>
           <p className="max-w-sm text-sm leading-6 text-muted">
             Same skeleton, different light. One long page each, finished in a
@@ -116,9 +128,38 @@ export default function LandingPage() {
         </div>
 
         <div className="mt-10 grid gap-5 md:grid-cols-2">
-          {exhibits.map((exhibit) => (
+          {featured.map((exhibit) => (
             <ExhibitCard key={exhibit.slug} exhibit={exhibit} />
           ))}
+        </div>
+
+        <div className="mt-10 flex flex-col gap-6 border-t border-line pt-8">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="mono-label mr-1">Series</span>
+            {seriesOrder.map((series) => {
+              const count = exhibitsBySeries(series).length;
+              return (
+                <Link
+                  key={series}
+                  href={`/exhibits?series=${encodeURIComponent(series)}`}
+                  className="chip transition-colors hover:border-line-strong hover:text-ink"
+                >
+                  {series}
+                  <span className="text-faint">{count}</span>
+                </Link>
+              );
+            })}
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <p className="max-w-lg text-sm leading-6 text-muted">
+              Six series, {liveExhibits.length} chapters: bytes, secrets,
+              evidence, signals, structure and chance. Pick by curiosity, not
+              prerequisites.
+            </p>
+            <Link className="btn btn-ghost" href="/exhibits">
+              All {liveExhibits.length} exhibits
+            </Link>
+          </div>
         </div>
       </section>
 

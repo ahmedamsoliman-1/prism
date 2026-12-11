@@ -1,14 +1,16 @@
 import { expect, test } from "@playwright/test";
+import { liveExhibits } from "../../lib/exhibits";
 
 test.describe("landing", () => {
-  test("shows both live exhibits", async ({ page }) => {
+  test("shows the curated exhibits and the full index", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toContainText(
       "See why",
     );
     await expect(page.locator('a[href="/rgb"]').first()).toBeVisible();
     await expect(page.locator('a[href="/rsa"]').first()).toBeVisible();
-    await expect(page.locator("text=Two exhibits live")).toBeVisible();
+    await expect(page.locator("text=16 exhibits live")).toBeVisible();
+    await expect(page.locator('a[href="/exhibits"]').first()).toBeVisible();
   });
 });
 
@@ -48,7 +50,6 @@ test.describe("rsa", () => {
     await expect(
       page.locator("#walk").getByLabel("Message character"),
     ).toHaveValue("H");
-    // p=60 is not prime and e=2 is not coprime with φ; the page sanitizes both.
     await expect(page.locator("#mechanism select").first()).toHaveValue("61");
   });
 
@@ -59,6 +60,19 @@ test.describe("rsa", () => {
       "53 × 61",
     );
   });
+});
+
+test.describe("every exhibit", () => {
+  for (const exhibit of liveExhibits) {
+    test(`${exhibit.slug} renders its eight beats`, async ({ page }) => {
+      await page.goto(`/${exhibit.slug}`);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      await expect(page.locator("section[id]")).toHaveCount(
+        exhibit.slug === "rgb" ? 10 : exhibit.slug === "rsa" ? 9 : 8,
+      );
+      await expect(page.locator("#exit")).toBeVisible();
+    });
+  }
 });
 
 test.describe("notes and about", () => {
@@ -73,6 +87,15 @@ test.describe("notes and about", () => {
     );
   });
 
+  test("notes index lists both notes", async ({ page }) => {
+    await page.goto("/notes");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "Where the proof lives.",
+    );
+    await expect(page.locator('a[href="/notes/totient"]')).toBeVisible();
+    await expect(page.locator('a[href="/notes/gamma"]')).toBeVisible();
+  });
+
   test("about lists the constraints", async ({ page }) => {
     await page.goto("/about");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
@@ -83,7 +106,9 @@ test.describe("notes and about", () => {
 });
 
 test.describe("layout", () => {
-  for (const path of ["/", "/rgb", "/rsa", "/about", "/notes/gamma"]) {
+  const routes = ["/", "/exhibits", "/notes", "/about", ...liveExhibits.map((exhibit) => `/${exhibit.slug}`)];
+
+  for (const path of routes) {
     test(`no horizontal overflow on ${path}`, async ({ page }) => {
       await page.goto(path);
       const overflow = await page.evaluate(

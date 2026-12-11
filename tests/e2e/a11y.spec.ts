@@ -1,13 +1,15 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { liveExhibits } from "../../lib/exhibits";
 
 const ROUTES = [
   "/",
-  "/rgb",
-  "/rsa",
-  "/about",
+  "/exhibits",
+  "/notes",
   "/notes/totient",
   "/notes/gamma",
+  "/about",
+  ...liveExhibits.map((exhibit) => `/${exhibit.slug}`),
 ];
 
 for (const route of ROUTES) {

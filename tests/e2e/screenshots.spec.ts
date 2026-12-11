@@ -11,10 +11,18 @@ test("screenshots", async ({ page }, testInfo) => {
     ["/", "landing"],
     ["/rgb", "rgb"],
     ["/rsa", "rsa"],
+    ["/float", "float"],
+    ["/hash", "hash"],
+    ["/fourier", "fourier"],
   ];
 
   if (testInfo.project.name === "desktop") {
-    shots.push(["/rgb#reveal", "rgb-reveal"], ["/rsa#walk", "rsa-walk"]);
+    shots.push(
+      ["/rgb#reveal", "rgb-reveal"],
+      ["/rsa#walk", "rsa-walk"],
+      ["/utf8#reveal", "utf8-reveal"],
+      ["/bayes#reveal", "bayes-reveal"],
+    );
   }
 
   for (const [route, name] of shots) {
@@ -29,7 +37,7 @@ test("screenshots", async ({ page }, testInfo) => {
       }, anchor);
     }
 
-    await page.waitForTimeout(450);
+    await page.waitForTimeout(500);
     await page.screenshot({
       path: `public/screenshots/${name}-${suffix}.png`,
       fullPage: false,

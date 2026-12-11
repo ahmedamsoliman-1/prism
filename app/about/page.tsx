@@ -38,7 +38,7 @@ export default function AboutPage() {
             it on a napkin.
           </P>
           <P>
-            Every exhibit follows the same eight-beat rhythm: a hook, a toy you
+            Every exhibit follows the same beat rhythm: a hook, a toy you
             can drag, the mechanism, the equations, the reveal, the ways it
             fails, a sandbox, and an exit. The skeleton is fixed; only the
             light changes.
@@ -111,11 +111,17 @@ export default function AboutPage() {
         <section className="flex flex-col gap-5 border-t border-line pt-10">
           <h2 className="beat-title">Start somewhere</h2>
           <div className="flex flex-wrap gap-3">
-            <Link href="/rgb" className="btn btn-primary">
+            <Link href="/float" className="btn btn-primary">
+              The Gap
+            </Link>
+            <Link href="/rgb" className="btn btn-ghost">
               The Spectrum
             </Link>
             <Link href="/rsa" className="btn btn-ghost">
               The Lock
+            </Link>
+            <Link href="/exhibits" className="btn btn-ghost">
+              All exhibits
             </Link>
           </div>
         </section>

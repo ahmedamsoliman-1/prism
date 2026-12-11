@@ -93,8 +93,8 @@ export default function OpengraphImage() {
                 maxWidth: "600px",
               }}
             >
-              Take apart RSA and RGB with your hands. No sign-up, no video, no
-              backend.
+              Take apart floats, UTF-8, RSA, RGB, hashes and Fourier with your
+              hands. No sign-up, no video, no backend.
             </div>
             <div
               style={{

@@ -1,5 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { exhibits, getExhibit } from "@/lib/exhibits";
+import {
+  exhibits,
+  getExhibit,
+  liveExhibits,
+  nextExhibit,
+  seriesOrder,
+} from "@/lib/exhibits";
+
+const ACCENTS = [
+  "rgb",
+  "rsa",
+  "bytes",
+  "evidence",
+  "signals",
+  "structure",
+  "chance",
+];
 
 describe("exhibit registry", () => {
   it("has unique, URL-safe slugs", () => {
@@ -15,7 +31,6 @@ describe("exhibit registry", () => {
       if (exhibit.status === "live") {
         expect(exhibit.href).toBe(`/${exhibit.slug}`);
       } else {
-        // In-build chapters are articles on the landing page, not links.
         expect(exhibit.href).toBeNull();
       }
     }
@@ -27,22 +42,53 @@ describe("exhibit registry", () => {
     });
   });
 
-  it("gives every exhibit an accent, a title and a summary", () => {
+  it("gives every exhibit a full contract", () => {
     for (const exhibit of exhibits) {
-      expect(["rsa", "rgb"]).toContain(exhibit.accent);
+      expect(ACCENTS).toContain(exhibit.accent);
+      expect(seriesOrder).toContain(exhibit.series);
+      expect(["starter", "deep"]).toContain(exhibit.difficulty);
       expect(exhibit.title.length).toBeGreaterThan(0);
       expect(exhibit.summary.length).toBeGreaterThan(0);
+      expect(exhibit.description.length).toBeGreaterThan(0);
+      expect(exhibit.lead.length).toBeGreaterThan(0);
+      expect(exhibit.time).toMatch(/\d/);
+      expect(exhibit.takeaways).toHaveLength(3);
     }
+  });
+
+  it("points `related` at real exhibits, with a sibling in the same series", () => {
+    for (const exhibit of exhibits) {
+      const targets = exhibit.related.map((related) => getExhibit(related));
+      for (const target of targets) expect(target).toBeDefined();
+      expect(
+        targets.some((target) => target?.series === exhibit.series),
+      ).toBe(true);
+    }
+  });
+
+  it("has sixteen live chapters across six series", () => {
+    expect(liveExhibits).toHaveLength(16);
+    expect(new Set(exhibits.map((exhibit) => exhibit.series))).toEqual(
+      new Set(seriesOrder),
+    );
   });
 });
 
-describe("getExhibit", () => {
+describe("lookups", () => {
   it("finds exhibits by slug", () => {
     expect(getExhibit("rgb")?.title).toBe("The Spectrum");
     expect(getExhibit("rsa")?.title).toBe("The Lock");
+    expect(getExhibit("fourier")?.title).toBe("The Square Wave");
+    expect(getExhibit("twos-complement")?.title).toBe("All Ones Is Minus One");
   });
 
   it("returns undefined for unknown slugs", () => {
-    expect(getExhibit("fourier")).toBeUndefined();
+    expect(getExhibit("quaternion")).toBeUndefined();
+  });
+
+  it("wraps the next exhibit around the registry", () => {
+    expect(nextExhibit("rgb")?.slug).toBe("rsa");
+    expect(nextExhibit("random")?.slug).toBe("rgb");
+    expect(nextExhibit("nope")).toBeUndefined();
   });
 });

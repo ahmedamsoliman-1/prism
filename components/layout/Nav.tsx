@@ -7,14 +7,14 @@ export function Nav() {
       <div className="container-page flex h-16 items-center justify-between">
         <Wordmark />
         <nav aria-label="Primary" className="flex items-center gap-1">
-          <Link className="nav-link" href="/rgb">
-            RGB
-          </Link>
-          <Link className="nav-link" href="/rsa">
-            RSA
-          </Link>
-          <Link className="nav-link" href="/#exhibits">
+          <Link className="nav-link" href="/exhibits">
             Exhibits
+          </Link>
+          <Link className="nav-link" href="/notes">
+            Notes
+          </Link>
+          <Link className="nav-link" href="/about">
+            About
           </Link>
         </nav>
       </div>

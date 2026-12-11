@@ -10,15 +10,15 @@ export default function NotFound() {
       <p className="eyebrow">404</p>
       <h1 className="section-title max-w-lg">This page doesn&rsquo;t exist.</h1>
       <p className="max-w-md text-sm leading-6 text-muted">
-        The address is wrong, not the math. Both exhibits are live — start from
-        the landing page.
+        The address is wrong, not the math. Every exhibit is live — start from
+        the index.
       </p>
       <div className="flex flex-wrap items-center justify-center gap-3">
         <Link href="/" className="btn btn-primary">
           Back to the exhibits
         </Link>
-        <Link href="/about" className="btn btn-ghost">
-          About Prism
+        <Link href="/exhibits" className="btn btn-ghost">
+          Browse exhibits
         </Link>
       </div>
     </section>
