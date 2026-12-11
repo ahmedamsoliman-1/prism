@@ -69,7 +69,7 @@ and Playwright route list.
 - Tailwind v4 + CSS custom-property tokens (`styles/tokens.css`)
 - Zustand per exhibit + URL sync · Motion · KaTeX · Radix (Slider)
 - Canvas 2D — no WebGL
-- Vitest (**286 unit tests**, including fuzz/property checks) · Playwright + axe
+- Vitest (**289 unit tests**, including fuzz/property checks) · Playwright + axe
   (**145 checks** passed, 27 skipped, 390/1440)
 
 Planned and deliberately absent: accounts, a backend, tracking, video,
@@ -169,7 +169,7 @@ tests/                  unit (vitest) + e2e/ (playwright)
 
 ## Verification
 
-- `pnpm test` — 286 unit tests across 26 files, including fuzz/property checks
+- `pnpm test` — 289 unit tests across 27 files, including fuzz/property checks
   for UTF-8, LZW, Hamming (all 65,536 words), DCT and Bloom.
 - `pnpm typecheck`, `pnpm lint` — clean.
 - `pnpm build` — 20 live exhibit routes; first load 241–254 kB per exhibit
