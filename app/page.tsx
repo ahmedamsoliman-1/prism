@@ -2,7 +2,7 @@ import { exhibits } from "@/lib/exhibits";
 import { ExhibitCard } from "@/components/landing/ExhibitCard";
 import { HeroVisual } from "@/components/landing/HeroVisual";
 
-const heroStats = ["Two exhibits", "10–15 minutes each", "No sign-up"];
+const heroStats = ["First exhibit live", "10–15 minutes each", "No sign-up"];
 
 const principles = [
   {

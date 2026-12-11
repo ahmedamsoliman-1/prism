@@ -6,18 +6,17 @@ Prism is a small, hand-built set of "exhibits" — each one takes a piece of mat
 you use daily without understanding, and lets you take it apart with your
 hands. First two: **The Lock** (RSA) and **The Spectrum** (RGB).
 
-Status: **M0 — foundation.** Scaffold, design tokens, landing shell. The
-exhibits land in M1 (RGB) and M2 (RSA). See `PLAN.md` for the full spec.
+Status: **M1 — Kit v1 + The Spectrum, complete.** `/rgb` ships all ten beats
+with the Kit primitives it needs. M0 foundation (scaffold, tokens, landing)
+beneath it. See `PLAN.md` for the full spec and the M2/M3 roadmap.
 
 ## Stack
 
 - Next.js 15 (App Router) · React 19 · TypeScript strict
 - Tailwind v4 + CSS custom-property tokens (`styles/tokens.css`)
-- Vitest for `lib/math` (pure, 100% tested — added as the exhibits need it)
+- Zustand (per-exhibit store) + URL sync · Motion · KaTeX · Radix (Slider)
+- Vitest — 58 tests, `lib/math` and URL state 100% covered
 - pnpm, Node 24 (`.nvmrc`)
-
-Planned and deliberately **not** installed yet: Radix, Motion, KaTeX, Zustand,
-Canvas 2D — each arrives with the exhibit work that needs it.
 
 ## Getting started
 
@@ -43,13 +42,18 @@ pnpm dev
 ## Structure
 
 ```
-app/            layout (fonts, theme, grain, nav), landing page, icon
+app/            layout (fonts, theme, grain, nav), landing, /rgb, 404, icon
 components/
-  layout/       Wordmark, Nav, Footer
+  kit/          Stage, Slider, BitGrid, StepThrough, Equation, Segmented, Swatch
+  layout/       Wordmark, Nav, Footer, ChapterHeader, BeatLabel
   landing/      HeroVisual, ExhibitCard, ExhibitMark
-lib/            exhibits.ts (registry — pure data, tested)
+  exhibits/     blocks.tsx (P/Lead/Num/Note/Panel/Beat) + rgb/ (one file per beat)
+lib/
+  math/         color.ts — pure, every displayed number comes from here
+  url-state.ts  query ⇄ state (pure) · use-url-sync.ts (client writer)
+  utils.ts      formatInt, joinClasses
 styles/         tokens.css (color, type, space, motion tokens)
-tests/          unit tests (vitest)
+tests/          color, url-state, utils, exhibits (vitest)
 ```
 
 ## Conventions that matter

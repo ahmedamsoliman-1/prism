@@ -37,11 +37,11 @@ export const exhibits: readonly Exhibit[] = [
     title: "The Spectrum",
     summary:
       "A colour is three bytes and a curve. Why #808080 isn't the middle of your screen, and why your CSS fades look muddy.",
-    status: "in-build",
-    href: null,
+    status: "live",
+    href: "/rgb",
     accent: "rgb",
     meta: "Bytes & light",
-    ships: "Ships first",
+    ships: "Live now",
   },
   {
     slug: "rsa",
@@ -54,7 +54,7 @@ export const exhibits: readonly Exhibit[] = [
     href: null,
     accent: "rsa",
     meta: "Clock arithmetic",
-    ships: "Ships second",
+    ships: "Ships next",
   },
 ] as const;
 
