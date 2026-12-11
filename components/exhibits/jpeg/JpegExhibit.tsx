@@ -366,8 +366,44 @@ function Sandbox() {
   const blockId = useJpeg((s) => s.block);
   const set = useJpeg((s) => s.set);
   const reset = useJpeg((s) => s.reset);
-  const block = makeBlock(blockId);
+  const [uploaded, setUploaded] = useState<number[][] | null>(null);
+  const block = uploaded ?? makeBlock(blockId);
   const compressed = compressBlock(block, quality);
+
+  const loadImage = (file: File) => {
+    const url = URL.createObjectURL(file);
+    const image = new Image();
+    image.onload = () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = BLOCK;
+      canvas.height = BLOCK;
+      const context = canvas.getContext("2d");
+      if (context) {
+        const side = Math.min(image.width, image.height);
+        const sx = (image.width - side) / 2;
+        const sy = (image.height - side) / 2;
+        context.drawImage(image, sx, sy, side, side, 0, 0, BLOCK, BLOCK);
+        const pixels = context.getImageData(0, 0, BLOCK, BLOCK).data;
+        const next: number[][] = Array.from({ length: BLOCK }, () =>
+          new Array<number>(BLOCK).fill(0),
+        );
+        for (let x = 0; x < BLOCK; x += 1) {
+          for (let y = 0; y < BLOCK; y += 1) {
+            const index = (x * BLOCK + y) * 4;
+            const r = pixels[index] ?? 0;
+            const g = pixels[index + 1] ?? 0;
+            const b = pixels[index + 2] ?? 0;
+            const row = next[x];
+            if (row) row[y] = Math.round(0.2126 * r + 0.7152 * g + 0.0722 * b);
+          }
+        }
+        setUploaded(next);
+      }
+      URL.revokeObjectURL(url);
+    };
+    image.onerror = () => URL.revokeObjectURL(url);
+    image.src = url;
+  };
 
   return (
     <Beat id="sandbox" n="07" name="Sandbox" title="Free play.">
@@ -383,16 +419,42 @@ function Sandbox() {
                 key={option.id}
                 type="button"
                 className={`chip transition-colors hover:border-line-strong hover:text-ink ${blockId === option.id ? "text-ink" : ""}`}
-                onClick={() => set("block", option.id)}
+                onClick={() => { setUploaded(null); set("block", option.id); }}
               >
                 {option.label}
               </button>
             ))}
           </div>
-          <button type="button" className="btn btn-ghost" onClick={reset}>
-            Reset
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <label className="btn btn-ghost cursor-pointer">
+              Upload image
+              <input
+                type="file"
+                accept="image/*"
+                className="sr-only"
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  if (file) loadImage(file);
+                  event.currentTarget.value = "";
+                }}
+              />
+            </label>
+            {uploaded ? (
+              <button type="button" className="btn btn-ghost" onClick={() => setUploaded(null)}>
+                Use samples
+              </button>
+            ) : null}
+            <button type="button" className="btn btn-ghost" onClick={reset}>
+              Reset
+            </button>
+          </div>
         </div>
+        {uploaded ? (
+          <p className="font-mono text-[10px] leading-5 text-faint">
+            your image: centre square crop, downsampled to the 8×8 block. Nothing
+            leaves the browser.
+          </p>
+        ) : null}
         <Slider label="Quality" value={quality} min={1} max={100} onChange={(next) => set("quality", next)} accent="var(--a1)" />
         <div className="flex flex-wrap items-start justify-center gap-8">
           <PixelGrid block={block} label="original" />

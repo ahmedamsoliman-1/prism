@@ -6,6 +6,7 @@ import {
   exchange,
   exchangeLabel,
   isGenerator,
+  manInTheMiddle,
   orderOf,
   privateRange,
   publicValue,
@@ -45,6 +46,15 @@ describe("public and private values", () => {
   it("computes public values by modular exponentiation", () => {
     expect(publicValue(5, 6, 23)).toBe(8);
     expect(publicValue(5, 15, 23)).toBe(19);
+  });
+});
+
+describe("man in the middle", () => {
+  it("gives each side a different secret", () => {
+    const attack = manInTheMiddle(23, 5, 6, 15);
+    expect(attack.equal).toBe(false);
+    expect(attack.malloryFromAlice).toBe(attack.aliceSecret);
+    expect(attack.malloryFromBob).toBe(attack.bobSecret);
   });
 });
 

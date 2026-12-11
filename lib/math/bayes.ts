@@ -125,6 +125,19 @@ export function oddsToProbability(value: number): number {
   return value / (1 + value);
 }
 
+/**
+ * Update the prior with `count` independent positive tests, one at a time.
+ * The result is the posterior after the last test.
+ */
+export function repeatedPosterior(inputs: BayesInputs, count: number): number {
+  const tests = Math.max(1, Math.trunc(count));
+  let prior = normalizeInputs(inputs).prior;
+  for (let i = 0; i < tests; i += 1) {
+    prior = posterior({ ...inputs, prior });
+  }
+  return prior;
+}
+
 /** Share of positives that are false: 1 − PPV. */
 export function falseDiscovery(inputs: BayesInputs): number {
   return 1 - posterior(inputs);

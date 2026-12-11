@@ -66,8 +66,8 @@ describe("exhibit registry", () => {
     }
   });
 
-  it("has sixteen live chapters across six series", () => {
-    expect(liveExhibits).toHaveLength(16);
+  it("has twenty live chapters across six series", () => {
+    expect(liveExhibits).toHaveLength(20);
     expect(new Set(exhibits.map((exhibit) => exhibit.series))).toEqual(
       new Set(seriesOrder),
     );
@@ -88,7 +88,8 @@ describe("lookups", () => {
 
   it("wraps the next exhibit around the registry", () => {
     expect(nextExhibit("rgb")?.slug).toBe("rsa");
-    expect(nextExhibit("random")?.slug).toBe("rgb");
+    expect(nextExhibit("random")?.slug).toBe("bloom");
+    expect(nextExhibit("compression")?.slug).toBe("rgb");
     expect(nextExhibit("nope")).toBeUndefined();
   });
 });

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { ExitBeat } from "@/components/exhibits/ExitBeat";
 import { ExhibitShell } from "@/components/exhibits/ExhibitShell";
 import { Beat, Note, Num, P, Panel } from "@/components/exhibits/blocks";
@@ -17,6 +17,7 @@ import {
   squareWave,
 } from "@/lib/math/fourier";
 import { FourierStoreProvider, FourierUrlSync, fourierStoreFromScene, useFourier } from "./store";
+import { HarmonicAudio } from "./HarmonicAudio";
 
 function WaveScene({ harmonics, show }: { harmonics: number; show: string }) {
   const draw = (ctx: CanvasRenderingContext2D, width: number, height: number) => {
@@ -180,6 +181,7 @@ function Intuition() {
           onChange={(next) => set("harm", next)}
           accent="var(--a1)"
         />
+        <HarmonicAudio harmonics={harm} />
       </Panel>
     </Beat>
   );
@@ -223,6 +225,7 @@ function MathBeat() {
   const step = useFourier((s) => s.step);
   const set = useFourier((s) => s.set);
   const harm = useFourier((s) => s.harm);
+  const overshoot = useMemo(() => gibbsOvershoot(harm), [harm]);
 
   const steps = [
     {
@@ -273,7 +276,7 @@ function MathBeat() {
         <EquationSteps steps={steps} index={step} onChange={(next) => set("step", next)} />
         <Readout>
           with {harm} harmonics, the measured overshoot is{" "}
-          {gibbsOvershoot(harm).toFixed(3)} above 1
+          {overshoot.toFixed(3)} above 1
         </Readout>
       </Panel>
     </Beat>
@@ -283,6 +286,7 @@ function MathBeat() {
 function Reveal() {
   const harm = useFourier((s) => s.harm);
   const set = useFourier((s) => s.set);
+  const overshoot = useMemo(() => gibbsOvershoot(harm), [harm]);
   return (
     <Beat id="reveal" n="05" name="The reveal" title="Time and frequency are one object.">
       <P>
@@ -296,7 +300,7 @@ function Reveal() {
         <StatGrid className="sm:grid-cols-3">
           <Stat label="harmonics" value={harm} />
           <Stat label="first amplitude" value={(4 / Math.PI).toFixed(3)} note="4/π" />
-          <Stat label="overshoot" value={gibbsOvershoot(harm).toFixed(3)} note="above the flat top" accent />
+          <Stat label="overshoot" value={overshoot.toFixed(3)} note="above the flat top" accent />
         </StatGrid>
       </Panel>
       <Note>
@@ -365,6 +369,7 @@ function Sandbox() {
         </div>
         <Slider label="Harmonics" value={harm} min={1} max={64} onChange={(next) => set("harm", next)} accent="var(--a1)" />
         <WaveScene harmonics={harm} show={show} />
+        <HarmonicAudio harmonics={harm} />
       </Panel>
     </Beat>
   );

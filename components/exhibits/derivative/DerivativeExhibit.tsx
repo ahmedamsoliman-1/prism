@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ExitBeat } from "@/components/exhibits/ExitBeat";
 import { ExhibitShell } from "@/components/exhibits/ExhibitShell";
 import { Beat, Note, P, Panel } from "@/components/exhibits/blocks";
@@ -8,7 +8,7 @@ import { Readout, Stat, StatGrid } from "@/components/exhibits/ui";
 import { EquationSteps } from "@/components/kit/Equation";
 import { Segmented } from "@/components/kit/Segmented";
 import { Slider } from "@/components/kit/Slider";
-import { Stage } from "@/components/kit/Stage";
+import { canvasPoint, Stage } from "@/components/kit/Stage";
 import { StepThrough } from "@/components/kit/StepThrough";
 import {
   formatSlope,
@@ -28,13 +28,16 @@ function PlotScene({
   h,
   zoom,
   showSecant,
+  onPickX,
 }: {
   presetId: string;
   x: number;
   h: number;
   zoom: number;
   showSecant: boolean;
+  onPickX?: (x: number) => void;
 }) {
+  const draggingRef = useRef(false);
   const preset = presetById(presetId);
   const base: [number, number] = preset.domain;
   const window = zoomWindow(x, base[1] - base[0], 2 ** zoom);
@@ -43,6 +46,39 @@ function PlotScene({
   const span = Math.max(1e-6, maxX - minX);
   const tangent = tangentLine(preset.f, preset.derivative, x);
   const secant = secantThrough(preset.f, x, h);
+
+  const pick = (
+    canvas: HTMLCanvasElement,
+    event: { clientX: number; clientY: number },
+  ) => {
+    if (!onPickX) return;
+    const point = canvasPoint(canvas, event);
+    const rect = canvas.getBoundingClientRect();
+    const left = 44;
+    const right = rect.width - 20;
+    if (point.x < left || point.x > right) return;
+    const ratio = (point.x - left) / Math.max(1, right - left);
+    onPickX(minX + ratio * span);
+  };
+
+  const onPointerDown = (event: React.PointerEvent<HTMLCanvasElement>) => {
+    if (!onPickX) return;
+    draggingRef.current = true;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    pick(event.currentTarget, event);
+  };
+
+  const onPointerMove = (event: React.PointerEvent<HTMLCanvasElement>) => {
+    if (!draggingRef.current || !onPickX) return;
+    pick(event.currentTarget, event);
+  };
+
+  const onPointerUp = (event: React.PointerEvent<HTMLCanvasElement>) => {
+    draggingRef.current = false;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+  };
 
   const draw = (ctx: CanvasRenderingContext2D, width: number, height: number) => {
     const left = 44;
@@ -141,7 +177,12 @@ function PlotScene({
       draw={draw}
       aspect={16 / 8}
       ariaLabel={`The curve ${preset.label} with a tangent at x = ${x} and slope ${tangent.slope}.`}
-      description={`At x = ${x}, the tangent slope is ${tangent.slope}; the curve is ${preset.smooth ? "smooth" : "not smooth"} there.`}
+      description={`At x = ${x}, the tangent slope is ${tangent.slope}; the curve is ${preset.smooth ? "smooth" : "not smooth"} there. Drag along the curve to move the point.`}
+      canvasClassName={onPickX ? "cursor-crosshair" : undefined}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      onPointerCancel={onPointerUp}
     />
   );
 }
@@ -193,7 +234,7 @@ function Intuition() {
         one point, but can approach.
       </P>
       <Panel className="flex flex-col gap-6">
-        <PlotScene presetId={preset} x={x} h={h} zoom={1} showSecant />
+        <PlotScene presetId={preset} x={x} h={h} zoom={1} showSecant onPickX={(next) => set("x100", Math.round(next * 100))} />
         <Slider
           label="Half-gap h"
           value={h100}
@@ -334,7 +375,7 @@ function Reveal() {
         the derivative is the slope of that line.
       </P>
       <Panel className="flex flex-col gap-6">
-        <PlotScene presetId={preset} x={x} h={h} zoom={zoom} showSecant={false} />
+        <PlotScene presetId={preset} x={x} h={h} zoom={zoom} showSecant={false} onPickX={(next) => set("x100", Math.round(next * 100))} />
         <Slider label="Zoom" value={zoom} min={0} max={6} onChange={(next) => set("zoom", next)} format={(value) => `${2 ** value}×`} accent="var(--a1)" />
         <StatGrid className="sm:grid-cols-3">
           <Stat label="window" value={`1 / ${2 ** zoom}`} note="of the domain" />
@@ -421,7 +462,7 @@ function Sandbox() {
             onChange={(next) => set("secant", next === "show")}
           />
         </div>
-        <PlotScene presetId={preset} x={x} h={h} zoom={zoom} showSecant={secant} />
+        <PlotScene presetId={preset} x={x} h={h} zoom={zoom} showSecant={secant} onPickX={(next) => set("x100", Math.round(next * 100))} />
         <div className="grid gap-5 sm:grid-cols-2">
           <Slider label="x" value={x100} min={Math.round(model.domain[0] * 100)} max={Math.round(model.domain[1] * 100)} onChange={(next) => set("x100", next)} format={(value) => (value / 100).toFixed(2)} accent="var(--a1)" />
           <Slider label="h" value={h100} min={1} max={200} onChange={(next) => set("h100", next)} format={(value) => (value / 100).toFixed(2)} accent="var(--a2)" />

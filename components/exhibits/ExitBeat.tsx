@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { Beat, P } from "@/components/exhibits/blocks";
+import { Quiz } from "@/components/kit/Quiz";
 import { getExhibit, nextExhibit } from "@/lib/exhibits";
+import { quizzes } from "@/lib/quizzes";
 
 /**
  * The exit beat, generated from the registry: three takeaways, a sibling in
@@ -14,6 +16,7 @@ export function ExitBeat({ slug }: { slug: string }) {
     .map((related) => getExhibit(related))
     .find((related): related is NonNullable<typeof related> => Boolean(related));
   const next = nextExhibit(slug);
+  const quiz = quizzes[slug];
 
   return (
     <Beat id="exit" n="08" name="Exit" title="Three lines to remember.">
@@ -27,6 +30,8 @@ export function ExitBeat({ slug }: { slug: string }) {
           </li>
         ))}
       </ol>
+
+      {quiz ? <Quiz data={quiz} /> : null}
 
       <div className="mt-2 grid max-w-3xl gap-3 sm:grid-cols-2">
         {sibling ? (

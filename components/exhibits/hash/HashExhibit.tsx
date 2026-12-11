@@ -360,11 +360,11 @@ function MathBeat() {
 
 function Reveal() {
   const text = useHash((s) => s.text);
-  const bytes = encodeUtf8Safe(text);
   const distances = useMemo(() => {
+    const bytes = encodeUtf8Safe(text);
     const count = Math.max(1, Math.min(64, bytes.length * 8));
     return Array.from({ length: count }, (_, index) => avalanche(bytes, index).distance);
-  }, [bytes]);
+  }, [text]);
   const average = distances.reduce((sum, value) => sum + value, 0) / Math.max(1, distances.length);
 
   return (

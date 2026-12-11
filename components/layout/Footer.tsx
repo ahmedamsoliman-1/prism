@@ -6,7 +6,7 @@ export function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="border-t border-line">
+    <footer data-site-footer className="border-t border-line">
       <div className="container-page flex flex-col gap-10 py-14 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-4">
           <Wordmark />
@@ -20,6 +20,12 @@ export function Footer() {
               className="font-mono text-[11px] uppercase tracking-[0.14em] text-faint transition-colors hover:text-muted"
             >
               Exhibits
+            </Link>
+            <Link
+              href="/search"
+              className="font-mono text-[11px] uppercase tracking-[0.14em] text-faint transition-colors hover:text-muted"
+            >
+              Search
             </Link>
             <Link
               href="/notes"

@@ -10,6 +10,7 @@ import {
   populationCounts,
   positiveRate,
   posterior,
+  repeatedPosterior,
   posteriorOdds,
 } from "@/lib/math/bayes";
 
@@ -73,6 +74,14 @@ describe("natural frequencies", () => {
 
   it("computes a high negative predictive value", () => {
     expect(negativePredictive(RARE)).toBeGreaterThan(0.9998);
+  });
+});
+
+describe("repeated tests", () => {
+  it("updates the prior with each independent positive", () => {
+    expect(repeatedPosterior(RARE, 1)).toBeCloseTo(posterior(RARE), 12);
+    expect(repeatedPosterior(RARE, 2)).toBeCloseTo(0.907, 3);
+    expect(repeatedPosterior(RARE, 3)).toBeGreaterThan(0.98);
   });
 });
 

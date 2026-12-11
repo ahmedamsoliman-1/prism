@@ -1,5 +1,7 @@
 import { defineConfig } from "@playwright/test";
 
+const channel = process.env.PLAYWRIGHT_CHANNEL ?? "chrome";
+
 export default defineConfig({
   testDir: "./tests/e2e",
   timeout: 30_000,
@@ -7,7 +9,7 @@ export default defineConfig({
   reporter: [["list"]],
   use: {
     baseURL: "http://127.0.0.1:3100",
-    channel: "chrome",
+    channel,
   },
   webServer: {
     command: "pnpm start -p 3100",

@@ -9,6 +9,7 @@ const ROUTES = [
   "/notes/totient",
   "/notes/gamma",
   "/about",
+  "/search",
   ...liveExhibits.map((exhibit) => `/${exhibit.slug}`),
 ];
 

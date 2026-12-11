@@ -14,6 +14,10 @@ test("screenshots", async ({ page }, testInfo) => {
     ["/float", "float"],
     ["/hash", "hash"],
     ["/fourier", "fourier"],
+    ["/bloom", "bloom"],
+    ["/consistent-hashing", "consistent"],
+    ["/time-zones", "timezones"],
+    ["/compression", "compression"],
   ];
 
   if (testInfo.project.name === "desktop") {

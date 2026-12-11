@@ -764,3 +764,108 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Embed mode: ?embed=1 keeps the exhibit, drops the site chrome.
+--------------------------------------------------------------------------- */
+
+html[data-embed] [data-site-nav],
+html[data-embed] [data-site-footer],
+html[data-embed] [data-chapter-header],
+html[data-embed] .skip-link {
+  display: none !important;
+}
+
+html[data-embed] main {
+  min-height: 100dvh;
+}
+
+/* ---------------------------------------------------------------------------
+   Napkin mode: a light, print-first version. Keep the diagrams and prose.
+--------------------------------------------------------------------------- */
+
+@media print {
+  :root {
+    color-scheme: light;
+    --bg: #ffffff;
+    --bg-raised: #ffffff;
+    --bg-inset: #ffffff;
+    --panel: #ffffff;
+    --panel-strong: #f2f2f2;
+    --line: #dddddd;
+    --line-strong: #bbbbbb;
+    --text: #111111;
+    --muted: #333333;
+    --faint: #555555;
+    --rsa-a: #0b6b7a;
+    --rsa-b: #5b3aa8;
+    --bytes-a: #8a5a00;
+    --bytes-b: #1f5e8a;
+    --evidence-a: #9a2c5c;
+    --evidence-b: #5b3aa8;
+    --signals-a: #9a4a12;
+    --signals-b: #9a2c5c;
+    --structure-a: #4d6b00;
+    --structure-b: #0b6b7a;
+    --chance-a: #6b3aa8;
+    --chance-b: #8a5a00;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+
+  .page-grid,
+  .page-grain,
+  [data-site-nav],
+  [data-site-footer],
+  [data-chapter-header],
+  .skip-link,
+  .btn,
+  .chip,
+  .kit-step-btn,
+  .kit-scrub,
+  input[type="file"] {
+    display: none !important;
+  }
+
+  .container-page {
+    max-width: none;
+    padding-inline: 0;
+  }
+
+  section,
+  .rounded-2xl,
+  .rounded-xl {
+    break-inside: avoid;
+  }
+
+  canvas {
+    max-height: 260px;
+  }
+
+  a {
+    color: #111111;
+    text-decoration: underline;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --line: rgba(255, 255, 255, 0.22);
+    --line-strong: rgba(255, 255, 255, 0.38);
+    --muted: #c3c9d8;
+    --faint: #b4bbcc;
+    --panel-strong: rgba(255, 255, 255, 0.12);
+  }
+
+  .note {
+    border-left-width: 3px;
+  }
+
+  .kit-slider-track,
+  .kit-scrub {
+    background: rgba(255, 255, 255, 0.2);
+  }
+}

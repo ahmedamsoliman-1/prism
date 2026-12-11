@@ -16,6 +16,7 @@ import {
   populationCounts,
   positiveRate,
   posterior,
+  repeatedPosterior,
 } from "@/lib/math/bayes";
 import { BayesStoreProvider, BayesUrlSync, bayesStoreFromScene, useBayes } from "./store";
 
@@ -161,10 +162,12 @@ function Mechanism() {
   const prev = useBayes((s) => s.prev);
   const sens = useBayes((s) => s.sens);
   const spec = useBayes((s) => s.spec);
+  const tests = useBayes((s) => s.tests);
   const set = useBayes((s) => s.set);
   const model = inputs(prev, sens, spec);
   const counts = populationCounts(10_000, model);
   const result = posterior(model);
+  const sequential = repeatedPosterior(model, tests);
 
   return (
     <Beat id="mechanism" n="03" name="Mechanism" title="Count the four boxes.">
@@ -177,6 +180,15 @@ function Mechanism() {
           <Slider label="Sensitivity" value={sens} min={50} max={100} onChange={(next) => set("sens", next)} format={(v) => `${v}%`} accent="var(--a1)" />
           <Slider label="Specificity" value={spec} min={50} max={100} onChange={(next) => set("spec", next)} format={(v) => `${v}%`} accent="var(--a2)" />
         </div>
+        <Slider
+          label="Independent positive tests"
+          value={tests}
+          min={1}
+          max={3}
+          onChange={(next) => set("tests", next)}
+          format={(value) => `${value} positive${value === 1 ? "" : "s"}`}
+          accent="var(--a1)"
+        />
         <div className="overflow-x-auto">
           <table className="w-full min-w-[28rem] border-collapse text-left font-mono text-[12px]">
             <caption className="sr-only">Confusion matrix for 10,000 people</caption>
@@ -203,7 +215,8 @@ function Mechanism() {
         </div>
         <StatGrid className="sm:grid-cols-3">
           <Stat label="P(positive)" value={positiveRate(model).toFixed(4)} note="the denominator" />
-          <Stat label="P(sick | positive)" value={formatPercent(result)} note="the answer" accent />
+          <Stat label="P(sick | positive)" value={formatPercent(result)} note="one test" />
+          <Stat label={`P(sick | ${tests} positive${tests === 1 ? "" : "s"})`} value={formatPercent(sequential)} note="updated prior" accent />
           <Stat label="likelihood ratio" value={likelihoodRatio(model).toFixed(1)} note="sensitivity / false-positive rate" />
         </StatGrid>
         <Readout>{frequencySentence(10_000, model)}</Readout>
@@ -349,6 +362,7 @@ function Sandbox() {
   const prev = useBayes((s) => s.prev);
   const sens = useBayes((s) => s.sens);
   const spec = useBayes((s) => s.spec);
+  const tests = useBayes((s) => s.tests);
   const set = useBayes((s) => s.set);
   const reset = useBayes((s) => s.reset);
   const model = inputs(prev, sens, spec);
@@ -365,6 +379,15 @@ function Sandbox() {
           <Slider label="Sensitivity" value={sens} min={50} max={100} onChange={(next) => set("sens", next)} format={(v) => `${v}%`} accent="var(--a1)" />
           <Slider label="Specificity" value={spec} min={50} max={100} onChange={(next) => set("spec", next)} format={(v) => `${v}%`} accent="var(--a2)" />
         </div>
+        <Slider
+          label="Independent positive tests"
+          value={tests}
+          min={1}
+          max={3}
+          onChange={(next) => set("tests", next)}
+          format={(value) => `${value} positive${value === 1 ? "" : "s"}`}
+          accent="var(--a1)"
+        />
         <StatGrid className="sm:grid-cols-3">
           <Stat label="posterior" value={formatPercent(posterior(model))} accent />
           <Stat label="P(positive)" value={formatPercent(positiveRate(model), 2)} />

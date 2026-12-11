@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: prism-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Unit tests
+        run: pnpm test
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Build
+        run: pnpm build
+
+      - name: Install Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: E2E + axe
+        run: pnpm test:e2e
+        env:
+          PLAYWRIGHT_CHANNEL: chromium
+
+      - name: Capture screenshots
+        if: always()
+        run: |
+          mkdir -p artifacts
+          cp -R public/screenshots artifacts/ 2>/dev/null || true
+          cp -R test-results artifacts/ 2>/dev/null || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prism-visual-report
+          path: artifacts
+          retention-days: 14
+
+      - name: Start production server
+        run: nohup pnpm start -p 3100 > /tmp/prism-server.log 2>&1 &
+
+      - name: Wait for server
+        run: npx --yes wait-on@8 http://127.0.0.1:3100
+
+      - name: Lighthouse
+        uses: treosh/lighthouse-ci-action@v12
+        with:
+          urls: |
+            http://127.0.0.1:3100/
+            http://127.0.0.1:3100/float
+            http://127.0.0.1:3100/hash
+            http://127.0.0.1:3100/bloom
+          runs: 1
+          uploadArtifacts: true
+          temporaryPublicStorage: true

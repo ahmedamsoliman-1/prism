@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { ExitBeat } from "@/components/exhibits/ExitBeat";
 import { ExhibitShell } from "@/components/exhibits/ExhibitShell";
 import { Beat, Note, P, Panel } from "@/components/exhibits/blocks";
@@ -24,8 +24,7 @@ import {
 import { EntropyStoreProvider, EntropyUrlSync, entropyStoreFromScene, useEntropy } from "./store";
 
 function TreeScene({ text }: { text: string }) {
-  const counts = symbolCounts(text);
-  const root = huffman(counts);
+  const root = useMemo(() => huffman(symbolCounts(text)), [text]);
 
   const draw = (ctx: CanvasRenderingContext2D, width: number, height: number) => {
     if (!root) {
@@ -410,6 +409,25 @@ function Sandbox() {
             aria-label="Sandbox text"
             spellCheck={false}
           />
+          <label className="btn btn-ghost cursor-pointer">
+            Load text file
+            <input
+              type="file"
+              accept=".txt,text/plain"
+              className="sr-only"
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = () => {
+                  const value = typeof reader.result === "string" ? reader.result : "";
+                  set("text", value.slice(0, 5000));
+                };
+                reader.readAsText(file);
+                event.currentTarget.value = "";
+              }}
+            />
+          </label>
           <button type="button" className="btn btn-ghost" onClick={reset}>
             Reset
           </button>

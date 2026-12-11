@@ -7,6 +7,7 @@ import { Beat, Note, Num, P, Panel } from "@/components/exhibits/blocks";
 import { Readout, Stat, StatGrid } from "@/components/exhibits/ui";
 import { Clock } from "@/components/kit/Clock";
 import { EquationSteps } from "@/components/kit/Equation";
+import { Segmented } from "@/components/kit/Segmented";
 import { Slider } from "@/components/kit/Slider";
 import { StepThrough } from "@/components/kit/StepThrough";
 import {
@@ -14,6 +15,7 @@ import {
   discreteLog,
   exchange,
   isGenerator,
+  manInTheMiddle,
   privateRange,
 } from "@/lib/math/exchange";
 import { ExchangeStoreProvider, ExchangeUrlSync, exchangeStoreFromScene, useExchange } from "./store";
@@ -60,6 +62,49 @@ function PublicRoom({
       </div>
       <p className="rounded-lg border border-line bg-bg px-3 py-2 text-center font-mono text-[11px] text-muted">
         shared secret = <span className="text-ink">{shared}</span>
+      </p>
+    </div>
+  );
+}
+
+function MitmRoom({
+  A,
+  B,
+  aliceSecret,
+  bobSecret,
+  malloryFromAlice,
+  malloryFromBob,
+}: {
+  A: number;
+  B: number;
+  aliceSecret: number;
+  bobSecret: number;
+  malloryFromAlice: number;
+  malloryFromBob: number;
+}) {
+  return (
+    <div className="flex flex-col gap-3 rounded-2xl border border-[var(--rgb-r)]/40 bg-[color-mix(in_oklab,var(--rgb-r)_5%,transparent)] p-4">
+      <div className="grid gap-3 sm:grid-cols-3">
+        <Party name="Alice" publicValue={A} color="var(--a1)" />
+        <div className="flex flex-col items-center justify-center gap-1 rounded-xl border border-[var(--rgb-r)]/40 bg-bg p-3 text-center font-mono text-[10px] text-faint">
+          <span className="text-[var(--rgb-r)]">Mallory</span>
+          <span>holds two secrets</span>
+          <span>{malloryFromAlice} / {malloryFromBob}</span>
+        </div>
+        <Party name="Bob" publicValue={B} color="var(--a2)" />
+      </div>
+      <div className="grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2">
+        <div className="bg-bg p-3">
+          <p className="mono-label">Alice ↔ Mallory</p>
+          <p className="mt-1 font-mono text-sm text-ink">{aliceSecret}</p>
+        </div>
+        <div className="bg-bg p-3">
+          <p className="mono-label">Bob ↔ Mallory</p>
+          <p className="mt-1 font-mono text-sm text-ink">{bobSecret}</p>
+        </div>
+      </div>
+      <p className="text-center font-mono text-[10px] text-[var(--rgb-r)]">
+        Alice and Bob cannot tell; their secrets do not match.
       </p>
     </div>
   );
@@ -157,9 +202,11 @@ function Mechanism() {
   const gi = useExchange((s) => s.gi);
   const a = useExchange((s) => s.a);
   const b = useExchange((s) => s.b);
+  const mitm = useExchange((s) => s.mitm);
   const set = useExchange((s) => s.set);
   const group = DH_GROUPS[Math.min(gi, DH_GROUPS.length - 1)] ?? DH_GROUPS[0]!;
   const result = exchange(group.p, group.g, a, b);
+  const attack = manInTheMiddle(group.p, group.g, a, b);
 
   return (
     <Beat id="mechanism" n="03" name="Mechanism" title="Two exponentiations, one secret.">
@@ -169,19 +216,44 @@ function Mechanism() {
         other&rsquo;s exponent.
       </P>
       <Panel className="flex flex-col gap-7">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <Segmented
+            label="Channel"
+            value={mitm ? "mitm" : "honest"}
+            options={[
+              { value: "honest", label: "Honest" },
+              { value: "mitm", label: "Mallory" },
+            ]}
+            onChange={(next) => set("mitm", next === "mitm")}
+          />
+          <span className="mono-label">{mitm ? "active attacker" : "public numbers only"}</span>
+        </div>
         <div className="grid gap-5 sm:grid-cols-2">
           <Slider label="Alice's private a" value={a} min={privateRange(group.p).min} max={privateRange(group.p).max} onChange={(next) => set("a", next)} accent="var(--a1)" />
           <Slider label="Bob's private b" value={b} min={privateRange(group.p).min} max={privateRange(group.p).max} onChange={(next) => set("b", next)} accent="var(--a2)" />
         </div>
-        <PublicRoom A={result.A} B={result.B} shared={result.shared} />
+        {mitm ? (
+          <MitmRoom
+            A={result.A}
+            B={result.B}
+            aliceSecret={attack.aliceSecret}
+            bobSecret={attack.bobSecret}
+            malloryFromAlice={attack.malloryFromAlice}
+            malloryFromBob={attack.malloryFromBob}
+          />
+        ) : (
+          <PublicRoom A={result.A} B={result.B} shared={result.shared} />
+        )}
         <StatGrid className="sm:grid-cols-4">
           <Stat label="A" value={result.A} note="Alice sends" />
           <Stat label="B" value={result.B} note="Bob sends" />
-          <Stat label="B^a" value={result.sharedA} note="Alice computes" />
-          <Stat label="A^b" value={result.sharedB} note="Bob computes" accent />
+          <Stat label={mitm ? "Alice's secret" : "B^a"} value={mitm ? attack.aliceSecret : result.sharedA} note={mitm ? "with Mallory" : "Alice computes"} />
+          <Stat label={mitm ? "Bob's secret" : "A^b"} value={mitm ? attack.bobSecret : result.sharedB} note={mitm ? "with Mallory" : "Bob computes"} accent />
         </StatGrid>
         <Readout>
-          {result.sharedA} = {result.sharedB} · g^(ab) mod p = {result.shared}
+          {mitm
+            ? `the two secrets differ: ${attack.aliceSecret} ≠ ${attack.bobSecret}; Mallory knows both`
+            : `${result.sharedA} = ${result.sharedB} · g^(ab) mod p = ${result.shared}`}
         </Readout>
       </Panel>
     </Beat>

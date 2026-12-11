@@ -135,6 +135,54 @@ export function isGenerator(g: number, p: number): boolean {
   return orderOf(g, p) === Math.max(1, Math.trunc(p) - 1);
 }
 
+export interface MitmResult {
+  /** Shared secret between Alice and Mallory. */
+  aliceSecret: number;
+  /** Shared secret between Bob and Mallory. */
+  bobSecret: number;
+  /** What Mallory derives from Alice's public value. */
+  malloryFromAlice: number;
+  /** What Mallory derives from Bob's public value. */
+  malloryFromBob: number;
+  /** Alice and Bob do not share a secret in this attack. */
+  equal: boolean;
+}
+
+/**
+ * An active man in the middle: Mallory runs one exchange with Alice and a
+ * different one with Bob. Each side believes it shares a secret with the other.
+ */
+export function manInTheMiddle(
+  p: number,
+  g: number,
+  a: number,
+  b: number,
+  m1 = 7,
+  m2 = 11,
+): MitmResult {
+  const modulus = Math.max(3, Math.trunc(p));
+  const base = mod(g, modulus);
+  const alice = clampPrivate(a, modulus);
+  const bob = clampPrivate(b, modulus);
+  const mallory1 = clampPrivate(m1, modulus);
+  const mallory2 = clampPrivate(m2, modulus);
+
+  const A = publicValue(base, alice, modulus);
+  const B = publicValue(base, bob, modulus);
+  const aliceSecret = publicValue(base, mallory1 * alice, modulus);
+  const bobSecret = publicValue(base, mallory2 * bob, modulus);
+  const malloryFromAlice = publicValue(A, mallory1, modulus);
+  const malloryFromBob = publicValue(B, mallory2, modulus);
+
+  return {
+    aliceSecret,
+    bobSecret,
+    malloryFromAlice,
+    malloryFromBob,
+    equal: aliceSecret === bobSecret,
+  };
+}
+
 /** The shared secret a listener computes if they solve either public value. */
 export function recoverShared(
   publicOther: number,

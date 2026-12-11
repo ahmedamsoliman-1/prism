@@ -1,7 +1,10 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Footer } from "@/components/layout/Footer";
+import { EmbedMode } from "@/components/layout/EmbedMode";
 import { Nav } from "@/components/layout/Nav";
+import { SiteJsonLd } from "@/components/seo/JsonLd";
 import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
@@ -58,6 +61,10 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable}`}>
+        <SiteJsonLd />
+        <Suspense fallback={null}>
+          <EmbedMode />
+        </Suspense>
         <a href="#main" className="skip-link">
           Skip to content
         </a>

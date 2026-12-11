@@ -1,13 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ExitBeat } from "@/components/exhibits/ExitBeat";
 import { ExhibitShell } from "@/components/exhibits/ExhibitShell";
 import { Beat, Note, Num, P, Panel } from "@/components/exhibits/blocks";
 import { Readout, Stat, StatGrid } from "@/components/exhibits/ui";
 import { EquationSteps } from "@/components/kit/Equation";
 import { Slider } from "@/components/kit/Slider";
-import { Stage } from "@/components/kit/Stage";
+import { canvasPoint, Stage } from "@/components/kit/Stage";
 import { StepThrough } from "@/components/kit/StepThrough";
 import {
   binaryFraction,
@@ -34,7 +34,14 @@ function asNumber(value: string): number {
   return Number.isFinite(parsed) ? parsed : 0;
 }
 
-function GapScene({ magnitude }: { magnitude: number }) {
+function GapScene({
+  magnitude,
+  onPickMag,
+}: {
+  magnitude: number;
+  onPickMag?: (magnitude: number) => void;
+}) {
+  const draggingRef = useRef(false);
   const center = 10 ** magnitude;
   const gap = ulp(center);
 
@@ -83,6 +90,64 @@ function GapScene({ magnitude }: { magnitude: number }) {
       left,
       height - 44,
     );
+
+    const rulerY = height - 14;
+    ctx.strokeStyle = onPickMag ? "rgba(251,191,36,0.35)" : "rgba(255,255,255,0.08)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(left, rulerY);
+    ctx.lineTo(right, rulerY);
+    ctx.stroke();
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    for (const exponent of [0, 4, 8, 12, 16]) {
+      const x = left + (exponent / 16) * (right - left);
+      ctx.strokeStyle = "rgba(251,191,36,0.55)";
+      ctx.beginPath();
+      ctx.moveTo(x, rulerY - 4);
+      ctx.lineTo(x, rulerY + 4);
+      ctx.stroke();
+      ctx.fillStyle = "rgba(138,144,162,0.9)";
+      ctx.fillText(`10^${exponent}`, x, rulerY + 6);
+    }
+    if (onPickMag) {
+      ctx.fillStyle = "rgba(251,191,36,0.8)";
+      ctx.textAlign = "left";
+      ctx.fillText("drag the ruler", left, rulerY - 18);
+    }
+  };
+
+  const pick = (
+    canvas: HTMLCanvasElement,
+    event: { clientX: number; clientY: number },
+  ) => {
+    if (!onPickMag) return;
+    const point = canvasPoint(canvas, event);
+    const rect = canvas.getBoundingClientRect();
+    const left = 54;
+    const right = rect.width - 24;
+    if (point.y < rect.height - 46) return;
+    const ratio = Math.min(1, Math.max(0, (point.x - left) / Math.max(1, right - left)));
+    onPickMag(Math.round(ratio * 16));
+  };
+
+  const onPointerDown = (event: React.PointerEvent<HTMLCanvasElement>) => {
+    if (!onPickMag) return;
+    draggingRef.current = true;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    pick(event.currentTarget, event);
+  };
+
+  const onPointerMove = (event: React.PointerEvent<HTMLCanvasElement>) => {
+    if (!draggingRef.current || !onPickMag) return;
+    pick(event.currentTarget, event);
+  };
+
+  const onPointerUp = (event: React.PointerEvent<HTMLCanvasElement>) => {
+    draggingRef.current = false;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
   };
 
   return (
@@ -90,7 +155,12 @@ function GapScene({ magnitude }: { magnitude: number }) {
       draw={draw}
       aspect={16 / 7}
       ariaLabel={`A number line around ${center} with ticks spaced ${gap} apart.`}
-      description={`Around ${center}, adjacent doubles are ${gap} apart.`}
+      description={`Around ${center}, adjacent doubles are ${gap} apart. Drag the bottom ruler to change magnitude.`}
+      canvasClassName={onPickMag ? "cursor-crosshair" : undefined}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      onPointerCancel={onPointerUp}
     />
   );
 }
@@ -158,7 +228,7 @@ function Intuition() {
         doubles every time the exponent grows.
       </P>
       <Panel className="flex flex-col gap-6">
-        <GapScene magnitude={mag} />
+        <GapScene magnitude={mag} onPickMag={(next) => set("mag", next)} />
         <Slider
           label="Magnitude"
           value={mag}

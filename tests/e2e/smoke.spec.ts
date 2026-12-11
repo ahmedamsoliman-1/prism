@@ -9,7 +9,7 @@ test.describe("landing", () => {
     );
     await expect(page.locator('a[href="/rgb"]').first()).toBeVisible();
     await expect(page.locator('a[href="/rsa"]').first()).toBeVisible();
-    await expect(page.locator("text=16 exhibits live")).toBeVisible();
+    await expect(page.locator("text=20 exhibits live")).toBeVisible();
     await expect(page.locator('a[href="/exhibits"]').first()).toBeVisible();
   });
 });
@@ -106,7 +106,7 @@ test.describe("notes and about", () => {
 });
 
 test.describe("layout", () => {
-  const routes = ["/", "/exhibits", "/notes", "/about", ...liveExhibits.map((exhibit) => `/${exhibit.slug}`)];
+  const routes = ["/", "/exhibits", "/search", "/notes", "/about", ...liveExhibits.map((exhibit) => `/${exhibit.slug}`)];
 
   for (const path of routes) {
     test(`no horizontal overflow on ${path}`, async ({ page }) => {

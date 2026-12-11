@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { ChapterHeader } from "@/components/layout/ChapterHeader";
+import { ExhibitJsonLd } from "@/components/seo/JsonLd";
 import { getExhibit } from "@/lib/exhibits";
 
 const BEATS = [
@@ -45,6 +46,7 @@ export function ExhibitShell({
 
   return (
     <article className={`accent-${exhibit.accent} pb-28`}>
+      <ExhibitJsonLd slug={slug} />
       <ChapterHeader
         index={exhibit.index}
         kicker={exhibit.kicker}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ExitBeat } from "@/components/exhibits/ExitBeat";
 import { ExhibitShell } from "@/components/exhibits/ExhibitShell";
 import { Beat, Note, Num, P, Panel } from "@/components/exhibits/blocks";
@@ -8,7 +8,7 @@ import { Readout, Stat, StatGrid } from "@/components/exhibits/ui";
 import { EquationSteps } from "@/components/kit/Equation";
 import { Segmented } from "@/components/kit/Segmented";
 import { Slider } from "@/components/kit/Slider";
-import { Stage } from "@/components/kit/Stage";
+import { canvasPoint, Stage } from "@/components/kit/Stage";
 import { StepThrough } from "@/components/kit/StepThrough";
 import {
   apply,
@@ -38,10 +38,62 @@ const PRESETS: Array<{
 function PlaneScene({
   matrix,
   show,
+  onChange,
 }: {
   matrix: Mat2;
   show: string;
+  onChange?: (matrix: Mat2) => void;
 }) {
+  const dragRef = useRef<"e1" | "e2" | null>(null);
+
+  const toMath = (
+    canvas: HTMLCanvasElement,
+    event: { clientX: number; clientY: number },
+  ) => {
+    const point = canvasPoint(canvas, event);
+    const rect = canvas.getBoundingClientRect();
+    const scale = Math.min(rect.width, rect.height) / 6;
+    return {
+      x: (point.x - rect.width / 2) / scale,
+      y: (rect.height / 2 - point.y) / scale,
+    };
+  };
+
+  const onPointerDown = (event: React.PointerEvent<HTMLCanvasElement>) => {
+    if (!onChange) return;
+    const canvas = event.currentTarget;
+    const point = canvasPoint(canvas, event);
+    const rect = canvas.getBoundingClientRect();
+    const scale = Math.min(rect.width, rect.height) / 6;
+    const basis = basisImages(matrix);
+    const e1 = { x: rect.width / 2 + basis.e1.x * scale, y: rect.height / 2 - basis.e1.y * scale };
+    const e2 = { x: rect.width / 2 + basis.e2.x * scale, y: rect.height / 2 - basis.e2.y * scale };
+    const d1 = Math.hypot(point.x - e1.x, point.y - e1.y);
+    const d2 = Math.hypot(point.x - e2.x, point.y - e2.y);
+    if (Math.min(d1, d2) > 26) return;
+    dragRef.current = d1 <= d2 ? "e1" : "e2";
+    canvas.setPointerCapture(event.pointerId);
+  };
+
+  const onPointerMove = (event: React.PointerEvent<HTMLCanvasElement>) => {
+    if (!dragRef.current || !onChange) return;
+    const point = toMath(event.currentTarget, event);
+    const x = Math.max(-2.5, Math.min(2.5, point.x));
+    const y = Math.max(-2.5, Math.min(2.5, point.y));
+    onChange(
+      dragRef.current === "e1"
+        ? { a: x, b: y, c: matrix.c, d: matrix.d }
+        : { a: matrix.a, b: matrix.b, c: x, d: y },
+    );
+  };
+
+  const onPointerUp = (event: React.PointerEvent<HTMLCanvasElement>) => {
+    dragRef.current = null;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+  };
+
   const draw = (ctx: CanvasRenderingContext2D, width: number, height: number) => {
     const cx = width / 2;
     const cy = height / 2;
@@ -155,7 +207,12 @@ function PlaneScene({
       draw={draw}
       aspect={1.15}
       ariaLabel={`The unit square transformed by matrix(${formatNumber(matrix.a)}, ${formatNumber(matrix.b)}, ${formatNumber(matrix.c)}, ${formatNumber(matrix.d)}).`}
-      description={`The first basis vector lands at (${basisImages(matrix).e1.x}, ${basisImages(matrix).e1.y}); the area scale is ${areaScale(matrix)}.`}
+      description={`The first basis vector lands at (${basisImages(matrix).e1.x}, ${basisImages(matrix).e1.y}); the area scale is ${areaScale(matrix)}. Drag either basis arrow to change the map.`}
+      canvasClassName={onChange ? "cursor-crosshair" : undefined}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      onPointerCancel={onPointerUp}
     />
   );
 }
@@ -175,7 +232,17 @@ function ColdOpen() {
       </P>
       <Panel className="flex flex-col gap-6">
         <div className="grid gap-6 md:grid-cols-[1fr_1.1fr] md:items-center">
-          <PlaneScene matrix={matrix} show="grid" />
+          <PlaneScene
+            matrix={matrix}
+            show="grid"
+            onChange={(next) => {
+              set("a", Math.round(next.a * 100));
+              set("b", Math.round(next.b * 100));
+              set("c", Math.round(next.c * 100));
+              set("d", Math.round(next.d * 100));
+              set("preset", "custom");
+            }}
+          />
           <div className="flex flex-col gap-4">
             <p className="break-all font-mono text-sm text-ink">
               {cssMatrix(matrix)}
@@ -232,7 +299,13 @@ function Intuition() {
           onChange={(next) => set("show", next)}
         />
         <div className="grid gap-6 md:grid-cols-[1fr_1.1fr] md:items-center">
-          <PlaneScene matrix={matrix} show={show} />
+          <PlaneScene matrix={matrix} show={show} onChange={(next) => {
+            set("a", Math.round(next.a * 100));
+            set("b", Math.round(next.b * 100));
+            set("c", Math.round(next.c * 100));
+            set("d", Math.round(next.d * 100));
+            set("preset", "custom");
+          }} />
           <div className="flex flex-col gap-5">
             <Slider label="a (e1.x)" value={Math.round(a * 100)} min={-250} max={250} onChange={(next) => set("a", next)} format={(value) => (value / 100).toFixed(2)} accent="var(--a1)" />
             <Slider label="b (e1.y)" value={Math.round(b * 100)} min={-250} max={250} onChange={(next) => set("b", next)} format={(value) => (value / 100).toFixed(2)} accent="var(--a2)" />
@@ -362,7 +435,17 @@ function Reveal() {
         the map has no inverse.
       </P>
       <Panel className="flex flex-col gap-6">
-        <PlaneScene matrix={matrix} show="grid" />
+        <PlaneScene
+          matrix={matrix}
+          show="grid"
+          onChange={(next) => {
+            set("a", Math.round(next.a * 100));
+            set("b", Math.round(next.b * 100));
+            set("c", Math.round(next.c * 100));
+            set("d", Math.round(next.d * 100));
+            set("preset", "custom");
+          }}
+        />
         <div className="flex flex-wrap gap-2">
           {PRESETS.map((preset) => (
             <button
@@ -461,7 +544,13 @@ function Sandbox() {
           </button>
         </div>
         <div className="grid gap-6 md:grid-cols-[1fr_1.1fr] md:items-center">
-          <PlaneScene matrix={matrix} show={show} />
+          <PlaneScene matrix={matrix} show={show} onChange={(next) => {
+            set("a", Math.round(next.a * 100));
+            set("b", Math.round(next.b * 100));
+            set("c", Math.round(next.c * 100));
+            set("d", Math.round(next.d * 100));
+            set("preset", "custom");
+          }} />
           <div className="grid gap-5 sm:grid-cols-2">
             <Slider label="a" value={a} min={-250} max={250} onChange={(next) => set("a", next)} format={(value) => (value / 100).toFixed(2)} accent="var(--a1)" />
             <Slider label="b" value={b} min={-250} max={250} onChange={(next) => set("b", next)} format={(value) => (value / 100).toFixed(2)} accent="var(--a2)" />
