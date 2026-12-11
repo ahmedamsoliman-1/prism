@@ -628,7 +628,29 @@
     background: var(--panel);
   }
 
-  /* Hex input */
+  /* Selects and inputs */
+  .kit-select {
+    height: 2.5rem;
+    min-width: 4.5rem;
+    padding: 0 0.65rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.02);
+    color: var(--text);
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-size: 0.875rem;
+    transition: border-color var(--dur-1) var(--ease-out);
+  }
+
+  .kit-select:hover {
+    border-color: var(--line-strong);
+  }
+
+  .kit-select:focus-visible {
+    outline: 2px solid var(--rsa-a);
+    outline-offset: 2px;
+  }
+
   .kit-hex-input {
     height: 2.5rem;
     width: 9.5rem;

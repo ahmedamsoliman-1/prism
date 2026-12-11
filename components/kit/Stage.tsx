@@ -52,9 +52,9 @@ function assignRef<T>(ref: Ref<T> | undefined, value: T | null): void {
  * The one canvas host. Handles DPR scaling, resizing, and pause-off-screen.
  *
  * By default it paints on mount, on resize, and after every render that
- * changed state — which is exactly what a step-driven exhibit needs. Pass
- * `animate` only for things that must move on their own; the loop pauses
- * off-screen and collapses to static frames under prefers-reduced-motion.
+ * changed state — which is what a step-driven exhibit needs. Pass `animate`
+ * only while something must move on its own; the loop pauses off-screen and
+ * collapses to static frames under prefers-reduced-motion.
  */
 export function Stage({
   draw,
@@ -86,6 +86,7 @@ export function Stage({
   const startRef = useRef(0);
   const visibleRef = useRef(true);
   const reducedRef = useRef(false);
+  const loopRef = useRef({ sync: () => {} });
 
   const drawNowRef = useRef<() => void>(() => {});
   drawNowRef.current = () => {
@@ -115,11 +116,47 @@ export function Stage({
 
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     reducedRef.current = motionQuery.matches;
+
+    let frame = 0;
+    let running = false;
+
+    const tick = () => {
+      if (visibleRef.current && !document.hidden && !reducedRef.current) {
+        drawNowRef.current();
+      }
+      if (running) frame = window.requestAnimationFrame(tick);
+    };
+
+    const start = () => {
+      if (running) return;
+      running = true;
+      frame = window.requestAnimationFrame(tick);
+    };
+
+    const stop = () => {
+      running = false;
+      window.cancelAnimationFrame(frame);
+    };
+
+    const sync = () => {
+      if (
+        animateRef.current &&
+        visibleRef.current &&
+        !document.hidden &&
+        !reducedRef.current
+      ) {
+        start();
+      } else {
+        stop();
+      }
+    };
+    loopRef.current = { sync };
+
     const onMotionChange = () => {
       reducedRef.current = motionQuery.matches;
+      sync();
       drawNowRef.current();
     };
-    motionQuery.addEventListener("change", onMotionChange);
 
     const resize = () => {
       const rect = wrap.getBoundingClientRect();
@@ -135,33 +172,35 @@ export function Stage({
     resizeObserver.observe(wrap);
     resize();
 
-    let frame = 0;
-    const tick = () => {
-      if (visibleRef.current && !document.hidden && !reducedRef.current) {
-        drawNowRef.current();
-      }
-      frame = window.requestAnimationFrame(tick);
-    };
-    if (animateRef.current) {
-      frame = window.requestAnimationFrame(tick);
-    }
-
     const intersection = new IntersectionObserver(
       (entries) => {
         const entry = entries[0];
         visibleRef.current = entry ? entry.isIntersecting : true;
+        sync();
       },
       { threshold: 0 },
     );
     intersection.observe(wrap);
 
+    const onVisibility = () => sync();
+    document.addEventListener("visibilitychange", onVisibility);
+    motionQuery.addEventListener("change", onMotionChange);
+
+    sync();
+
     return () => {
-      window.cancelAnimationFrame(frame);
+      stop();
       resizeObserver.disconnect();
       intersection.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
       motionQuery.removeEventListener("change", onMotionChange);
     };
   }, []);
+
+  // Start/stop the loop when the caller toggles animation.
+  useEffect(() => {
+    loopRef.current.sync();
+  }, [animate]);
 
   // Repaint after every render: any state change is a scene change.
   useEffect(() => {
@@ -184,7 +223,10 @@ export function Stage({
           aria-label={ariaLabel}
           aria-describedby={description ? descriptionId : undefined}
           tabIndex={canvasTabIndex}
-          className={joinClasses("block h-full w-full touch-none", canvasClassName)}
+          className={joinClasses(
+            "block h-full w-full touch-none",
+            canvasClassName,
+          )}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}

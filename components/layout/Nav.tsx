@@ -10,12 +10,12 @@ export function Nav() {
           <Link className="nav-link" href="/rgb">
             RGB
           </Link>
-          <a className="nav-link" href="#exhibits">
+          <Link className="nav-link" href="/rsa">
+            RSA
+          </Link>
+          <Link className="nav-link" href="/#exhibits">
             Exhibits
-          </a>
-          <a className="nav-link" href="#method">
-            Method
-          </a>
+          </Link>
         </nav>
       </div>
     </header>

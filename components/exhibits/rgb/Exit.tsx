@@ -23,7 +23,7 @@ export function Exit() {
 
       <div className="mt-2 max-w-xl">
         <Link
-          href="/"
+          href="/rsa"
           className="group flex items-center justify-between gap-6 rounded-2xl border border-line bg-panel p-6 transition-colors duration-200 hover:border-line-strong"
         >
           <span className="flex flex-col gap-1">
@@ -35,17 +35,34 @@ export function Exit() {
           </span>
           <span className="flex items-center gap-3">
             <span className="chip">
-              <span className="chip-dot" aria-hidden="true" />
-              In build
+              <span
+                className="chip-dot"
+                aria-hidden="true"
+                style={{ background: "var(--rgb-g)" }}
+              />
+              Live
             </span>
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" className="text-faint transition-transform duration-200 group-hover:translate-x-0.5">
-              <path d="M3 8h10m0 0-4-4m4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 16 16"
+              fill="none"
+              aria-hidden="true"
+              className="text-faint transition-transform duration-200 group-hover:translate-x-0.5"
+            >
+              <path
+                d="M3 8h10m0 0-4-4m4 4-4 4"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
             </svg>
           </span>
         </Link>
       </div>
 
-      <P>Or head back to the landing page while it&rsquo;s on the bench.</P>
+      <P>Or head back to the landing page and pick your next detour.</P>
     </Beat>
   );
 }

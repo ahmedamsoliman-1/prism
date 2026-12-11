@@ -50,11 +50,11 @@ export const exhibits: readonly Exhibit[] = [
     title: "The Lock",
     summary:
       "Three numbers keep your bank session alive. This one is about the clock they live on — and the one-way street that makes it hold.",
-    status: "in-build",
-    href: null,
+    status: "live",
+    href: "/rsa",
     accent: "rsa",
     meta: "Clock arithmetic",
-    ships: "Ships next",
+    ships: "Live now",
   },
 ] as const;
 
