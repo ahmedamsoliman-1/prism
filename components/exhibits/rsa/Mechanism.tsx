@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Beat, Note, Num, P, Panel } from "@/components/exhibits/blocks";
 import { formatInt } from "@/lib/utils";
 import { KeyControls } from "./KeyControls";
@@ -25,9 +26,9 @@ function Stat({
       >
         {formatInt(value)}
       </dd>
-      <span className="mt-1 block font-mono text-[10px] text-faint">
+      <dd className="m-0 mt-1 block font-mono text-[10px] text-faint">
         {note}
-      </span>
+      </dd>
     </div>
   );
 }
@@ -62,6 +63,15 @@ export function Mechanism() {
           d = e⁻¹ mod φ(n) · {key.e} × {key.d} mod {key.phi} = 1
         </div>
       </Panel>
+
+      <P>
+        <Link
+          href="/notes/totient"
+          className="text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:text-[var(--rsa-a)]"
+        >
+          Side note — why φ(n) = (p−1)(q−1)
+        </Link>
+      </P>
 
       <Note variant="warning" title="Toy numbers">
         These primes are two digits. Real RSA keys are <Num>617</Num> digits —

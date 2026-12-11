@@ -19,7 +19,8 @@
   /* Ink */
   --text: #e8eaf0;
   --muted: #8a90a2;
-  --faint: #5b6172;
+  /* Faint is still readable: 5.1:1 on the canvas, 4.8:1 on panels. */
+  --faint: #7a8092;
 
   /* Accents — one pair per exhibit, applied locally, never globally */
   --rsa-a: #22d3ee;

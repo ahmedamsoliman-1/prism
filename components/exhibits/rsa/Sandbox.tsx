@@ -24,9 +24,9 @@ function Cell({
       <dt className="mono-label">{label}</dt>
       <dd className="mt-1 font-mono text-lg tabular-nums text-ink">{value}</dd>
       {note ? (
-        <span className="mt-0.5 block font-mono text-[10px] text-faint">
+        <dd className="m-0 mt-0.5 block font-mono text-[10px] text-faint">
           {note}
-        </span>
+        </dd>
       ) : null}
     </div>
   );

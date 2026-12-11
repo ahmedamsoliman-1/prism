@@ -91,7 +91,6 @@ export function ExhibitCard({ exhibit }: { exhibit: Exhibit }) {
       <Link
         href={exhibit.href}
         className="group block h-full rounded-2xl focus-visible:outline-2 focus-visible:outline-[var(--rsa-a)] focus-visible:outline-offset-4"
-        aria-label={`${exhibit.title} — open the exhibit`}
       >
         {card}
       </Link>

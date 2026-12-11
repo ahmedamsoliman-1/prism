@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Beat, Note, Num, P, Panel } from "@/components/exhibits/blocks";
 import { Segmented } from "@/components/kit/Segmented";
 import {
@@ -138,6 +139,15 @@ export function HowItFails() {
           )}
         </div>
       </Panel>
+
+      <P>
+        <Link
+          href="/notes/gamma"
+          className="text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:text-[var(--rsa-a)]"
+        >
+          Side note — the transfer function
+        </Link>
+      </P>
 
       <Note variant="never" title="Never in production">
         <Num>linear-gradient(#000, #fff)</Num> blends in sRGB. The fix is

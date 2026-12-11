@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Reorder, motion, useReducedMotion } from "motion/react";
+import { Reorder } from "motion/react";
 import { Beat, Note, Num, P, Panel } from "@/components/exhibits/blocks";
 import { Equation } from "@/components/kit/Equation";
 import {
@@ -36,7 +36,6 @@ export function Perception() {
   const ord = useRgbStore((s) => s.ord);
   const set = useRgbStore((s) => s.set);
   const [revealed, setRevealed] = useState(false);
-  const reduced = useReducedMotion();
 
   const order = ord.split("").map(Number);
   const isSorted = ord === SORTED_ORDER.join("");
@@ -165,16 +164,11 @@ export function Perception() {
             which is why <Num>#00FF00</Num> and <Num>#0000FF</Num> feel like
             different universes at the same byte value.
           </p>
-          <motion.p
-            initial={reduced ? false : { opacity: 0 }}
-            animate={{ opacity: revealed ? 1 : 0.55 }}
-            className="font-mono text-[11px] text-faint"
-            aria-live="polite"
-          >
+          <p className="font-mono text-[11px] text-faint" aria-live="polite">
             {revealed
               ? "Y values shown — compare with your hand order."
               : "Values hidden while you sort by eye."}
-          </motion.p>
+          </p>
         </div>
       </Panel>
 

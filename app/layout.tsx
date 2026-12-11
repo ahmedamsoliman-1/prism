@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Footer } from "@/components/layout/Footer";
 import { Nav } from "@/components/layout/Nav";
+import { siteUrl } from "@/lib/site";
 import "katex/dist/katex.min.css";
 import "./globals.css";
 
@@ -16,18 +17,6 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
   display: "swap",
 });
-
-function siteUrl(): string {
-  const raw = process.env.NEXT_PUBLIC_SITE_URL;
-  if (raw) {
-    try {
-      return new URL(raw).toString();
-    } catch {
-      // fall through to localhost
-    }
-  }
-  return "http://localhost:3000";
-}
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),

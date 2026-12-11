@@ -116,10 +116,6 @@ export function HeroVisual() {
             <stop stopColor="#f472b6" stopOpacity="0.9" />
             <stop offset="1" stopColor="#f472b6" stopOpacity="0.04" />
           </linearGradient>
-
-          <filter id="beam-glow" x="-30%" y="-30%" width="160%" height="160%">
-            <feGaussianBlur stdDeviation="6" />
-          </filter>
         </defs>
 
         {/* halo */}
@@ -137,15 +133,16 @@ export function HeroVisual() {
           strokeLinecap="round"
         />
 
-        {/* soft glow underlay */}
-        <g filter="url(#beam-glow)" opacity="0.5" fill="none" strokeLinecap="round">
-          <path d="M-20 246H222" stroke="#ffffff" strokeWidth="3" />
-          <path d="M222 246L362 214" stroke="#22d3ee" strokeWidth="2" />
-          <path d="M222 246L371 232" stroke="#a78bfa" strokeWidth="2" />
-          <path d="M222 246L380 250" stroke="#f472b6" strokeWidth="2" />
-          <path d="M362 214L612 86" stroke="#22d3ee" strokeWidth="3" />
-          <path d="M371 232H612" stroke="#a78bfa" strokeWidth="3" />
-          <path d="M380 250L612 378" stroke="#f472b6" strokeWidth="3" />
+        {/* soft glow underlay — wide, faint strokes instead of an SVG blur
+            filter, which is painfully slow to rasterize without a GPU */}
+        <g opacity="0.22" fill="none" strokeLinecap="round">
+          <path d="M-20 246H222" stroke="#ffffff" strokeWidth="7" />
+          <path d="M222 246L362 214" stroke="#22d3ee" strokeWidth="5" />
+          <path d="M222 246L371 232" stroke="#a78bfa" strokeWidth="5" />
+          <path d="M222 246L380 250" stroke="#f472b6" strokeWidth="5" />
+          <path d="M362 214L612 86" stroke="#22d3ee" strokeWidth="7" />
+          <path d="M371 232H612" stroke="#a78bfa" strokeWidth="7" />
+          <path d="M380 250L612 378" stroke="#f472b6" strokeWidth="7" />
         </g>
 
         {/* incoming beam */}

@@ -66,12 +66,11 @@ export function Equation({
           part.name ? "kit-term-named" : undefined,
           active && "kit-term-active",
         );
+        // Highlight is an annotation, not a control: hover only, no tab stop.
         const handlers = interactive
           ? {
               onMouseEnter: () => onHighlight?.(part.name ?? null),
               onMouseLeave: () => onHighlight?.(null),
-              onFocus: () => onHighlight?.(part.name ?? null),
-              onBlur: () => onHighlight?.(null),
             }
           : {};
 
@@ -81,7 +80,6 @@ export function Equation({
               key={`${part.name}:${String(motionKey)}`}
               className={termClassName}
               aria-hidden={ariaLabel ? "true" : undefined}
-              tabIndex={interactive ? 0 : undefined}
               initial={reduced ? false : { opacity: 0.35, y: 3 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
@@ -96,7 +94,6 @@ export function Equation({
             key={`${part.name ?? "part"}:${index}`}
             className={termClassName}
             aria-hidden={ariaLabel ? "true" : undefined}
-            tabIndex={interactive ? 0 : undefined}
             dangerouslySetInnerHTML={{ __html: part.html }}
             {...handlers}
           />

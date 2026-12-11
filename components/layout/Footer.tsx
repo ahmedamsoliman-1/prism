@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Wordmark } from "./Wordmark";
 
 export function Footer() {
@@ -12,6 +13,26 @@ export function Footer() {
             Interactive exhibits that make hidden math visible. You leave able
             to re-derive it on a napkin.
           </p>
+          <nav aria-label="Footer" className="flex flex-wrap gap-5">
+            <Link
+              href="/about"
+              className="font-mono text-[11px] uppercase tracking-[0.14em] text-faint transition-colors hover:text-muted"
+            >
+              About
+            </Link>
+            <Link
+              href="/rgb"
+              className="font-mono text-[11px] uppercase tracking-[0.14em] text-faint transition-colors hover:text-muted"
+            >
+              The Spectrum
+            </Link>
+            <Link
+              href="/rsa"
+              className="font-mono text-[11px] uppercase tracking-[0.14em] text-faint transition-colors hover:text-muted"
+            >
+              The Lock
+            </Link>
+          </nav>
         </div>
         <div className="flex flex-col gap-2 sm:items-end">
           <p className="mono-label">No accounts · No tracking · No backend</p>

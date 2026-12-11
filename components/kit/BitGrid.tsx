@@ -50,7 +50,7 @@ export function BitGrid({
             type="button"
             className="kit-bit"
             aria-pressed={bit === "1"}
-            aria-label={`Bit ${7 - index}, ${bit === "1" ? "on" : "off"}`}
+            aria-label={`Bit ${7 - index} = ${bit} (${bit === "1" ? "on" : "off"})`}
             onClick={() => toggle(index)}
           >
             {bit}
