@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { withSentryConfig } from "@sentry/nextjs/config";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
@@ -7,4 +8,16 @@ const nextConfig: NextConfig = {
   devIndicators: false,
 };
 
-export default nextConfig;
+export default withSentryConfig(nextConfig, {
+  org: "aamsdn",
+  project: "prism",
+
+  // Build-time auth token for source-map upload (set in Vercel, never committed)
+  authToken: process.env.SENTRY_AUTH_TOKEN,
+
+  // Upload a wider set of client files for readable production stack traces
+  widenClientFileUpload: true,
+
+  // Only print upload logs in CI
+  silent: !process.env.CI,
+});
